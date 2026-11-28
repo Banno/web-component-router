@@ -224,6 +224,20 @@ describe('Router', () => {
       const url = router.url('/account/:fromAccountId([0-9]+)?/:toAccountId([0-9]+)?/');
       expect(url).toBe('/account/');
     });
+
+    it('should percent-encode reserved characters in path parameter values', () => {
+      expect(router.url('/B/:bData', {'bData': 'a/b?c=d#e%f &g'}))
+        .toBe('/B/a%2Fb%3Fc%3Dd%23e%25f%20%26g');
+    });
+
+    it('should insert $ replacement patterns in path parameter values literally', () => {
+      expect(router.url('/B/:bData', {'bData': '$&-$1-$2-$`-$\''}))
+        .toBe('/B/%24%26-%241-%242-%24%60-%24\'');
+    });
+
+    it('should not substitute parameter tokens that appear in path parameter values', () => {
+      expect(router.url('/a/:x/:y', {'x': ':y', 'y': 'z'})).toBe('/a/%3Ay/z');
+    });
   });
 
   describe('go()', () => {
@@ -248,6 +262,46 @@ describe('Router', () => {
       const rp = await router.go('/A');
       expect(rp instanceof Context);
     });
+
+    it('should encode path parameter values before navigating', () => {
+      router.go('/B/:bData', {'bData': 'x?y#z'});
+      expect(router.page.show).toHaveBeenCalledWith('/B/x%3Fy%23z');
+    });
+  });
+
+  describe('redirect()', () => {
+    beforeEach(() => {
+      vi.spyOn(router.page, 'replace').
+        mockImplementation(async (path) => new Context(path));
+    });
+
+    it('should replace path parameters with given values', () => {
+      router.redirect('/account/:accountId/documents/:docId', {
+        'accountId': '1234',
+        'docId': '6789',
+      });
+      expect(router.page.replace).toHaveBeenCalledWith('/account/1234/documents/6789');
+    });
+
+    it('should encode path parameter values before navigating', () => {
+      router.redirect('/B/:bData', {'bData': 'x?y#z'});
+      expect(router.page.replace).toHaveBeenCalledWith('/B/x%3Fy%23z');
+    });
+  });
+
+  describe('go() with encoded path parameters', () => {
+    it('should not let a path parameter value inject a query string', async () => {
+      const context = await router.go('/B/:bData', {'bData': 'x?injected=1'});
+      expect(context.querystring).toBe('');
+      expect(context.params.bData).not.toBe('x');
+    });
+
+    it.each(['a$&b', 'two words', 'café', 'id-123_x.y~z'])(
+      'should round-trip the path parameter value %j to route B', async (value) => {
+        const context = await router.go('/B/:bData', {'bData': value});
+        expect(router.currentNodeId_).toBe(testRouteTree.Id.B);
+        expect(context.params.bData).toBe(value);
+      });
   });
 
   describe('query context', () => {

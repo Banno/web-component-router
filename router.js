@@ -175,7 +175,7 @@ class Router {
         const pathMatcher = new RegExp(pattern.join(''));
         if (pathMatcher.test(currentPath)) {
           // Found the param in the path. Replace it with the given value.
-          currentPath = currentPath.replace(pathMatcher, `${val}$2`);
+          currentPath = currentPath.replace(pathMatcher, (_match, _parens, separator) => `${encodeURIComponent(val)}${separator}`);
         } else {
           // Append the param as a query parameter.
           const delimiter = currentPath.includes('?') ? '&' : '?';
