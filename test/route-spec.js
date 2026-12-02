@@ -113,6 +113,14 @@ describe('Route', () => {
   });
 
   describe('wildcards', () => {
+    it('clears a stale params[0] from an earlier wildcard match', () => {
+      const params = {};
+      new Route('*', {}, page).match('/foo', params);
+      expect(params[0]).toBe('/foo');
+      new Route('/foo', {}, page).match('/foo', params);
+      expect(params).toEqual({});
+    });
+
     it('"*" matches any path', () => {
       expect(match('*', '/')).not.toBeNull();
       expect(match('*', '/foo')).not.toBeNull();
