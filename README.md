@@ -25,7 +25,20 @@ npm install @jack-henry/web-component-router
 
 Route paths are matched with the browser's built-in
 [`URLPattern`](https://developer.mozilla.org/en-US/docs/Web/API/URLPattern) API,
-available in Chrome and Edge 95+, Safari 17.4+, and Firefox 142+.
+available in Chrome and Edge 95+, Safari 26+, and Firefox 142+.
+
+For older browsers, load a `URLPattern` polyfill before any routes are created:
+
+```
+npm install urlpattern-polyfill
+```
+
+```js
+import 'urlpattern-polyfill';
+```
+
+The polyfill only installs itself when `URLPattern` is missing. Creating a `Route`
+without `URLPattern` throws an error.
 
 ## Route Path Syntax
 
