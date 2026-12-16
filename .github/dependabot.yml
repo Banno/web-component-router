@@ -35,3 +35,17 @@ updates:
           - playwright
           - vitest*
         update-types: ['major', 'minor', 'patch']
+
+  - package-ecosystem: github-actions
+    directories:
+      - "/" # /.github/workflows/
+    registries:
+      - github
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    labels:
+      - 'dependencies'
+    commit-message:
+      prefix: chore
