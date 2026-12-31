@@ -13,10 +13,10 @@
     "README.md"
   ],
   "scripts": {
-    "build": "npm run clean && tsc && yarn build:ts",
+    "build": "pnpm run clean && tsc && pnpm run build:ts",
     "build:ts": "tsc --project tsconfig.buildts.json",
     "clean": "rimraf ./lib/**/*.d.ts ./*.d.ts ./lib/*.mixin.js --glob",
-    "prepublish": "yarn clean && yarn build",
+    "prepublish": "pnpm run clean && pnpm run build",
     "pretest": "playwright install",
     "prepare": "husky",
     "release:ci": "HUSKY=0 semantic-release",
@@ -51,5 +51,8 @@
     "semantic-release": "^25.0.8",
     "vite": "^8.2.1"
   },
-  "packageManager": "yarn@1.22.22"
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@11.28.10+sha512.672216f06e15c109b85471d49d3fbed17e6f03ead258df08c2bf5b4a5c33321ebfbf59476bce81325efada16ace0ac78548fd0bfcd7a51369e939182a3dd50e4"
 }

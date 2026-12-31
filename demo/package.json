@@ -8,11 +8,11 @@
     "lint": "eslint \"src/**/*.js\"",
     "dev": "vite",
     "build": "vite build",
-    "preview": "yarn build && vite preview"
+    "preview": "pnpm run build && vite preview"
   },
   "devDependencies": {
     "eslint": "^8.48.0",
     "lit": "^3.1.1",
-    "vite": "^6.4.5"
+    "vite": "^6.4.6"
   }
 }

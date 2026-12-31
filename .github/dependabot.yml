@@ -35,3 +35,9 @@ updates:
           - playwright
           - vitest*
         update-types: ['major', 'minor', 'patch']
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
